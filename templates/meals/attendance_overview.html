@@ -1,0 +1,60 @@
+{% extends 'meals/dashboard.html' %} 
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Today's Attendance Overview</h2>
+        <form method="GET" class="d-flex gap-2">
+            <input type="date" name="date" class="form-control" value="{{ selected_date|date:'Y-m-d' }}">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+    </div>
+
+    <div class="row mb-4">
+        {% for meal_type, counts in meal_summary.items %}
+        <div class="col-md-4">
+            <div class="card shadow-sm text-center">
+                <div class="card-header bg-dark text-white fw-bold">{{ meal_type }}</div>
+                <div class="card-body">
+                    <p class="mb-1 text-success">Served (Present): <strong>{{ counts.present }}</strong></p>
+                    <p class="mb-0 text-danger">Skipped (Absent): <strong>{{ counts.absent }}</strong></p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white fw-bold">Active Punches for {{ selected_date }}</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User Name</th>
+                            <th>User Type</th>
+                            <th>Meal Session</th>
+                            <th>Scan Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in attendances %}
+                        <tr>
+                            <td><strong>{{ record.user.get_full_name|default:record.user.username }}</strong></td>
+                            <td><span class="badge bg-secondary">{{ record.user.profile.get_user_type_display }}</span></td>
+                            <td><span class="badge bg-info text-dark">{{ record.meal_schedule.get_meal_type_display }}</span></td>
+                            <td>{{ record.scan_time|date:"H:i:s A" }}</td>
+                            <td><span class="badge bg-success">Present</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No attendance punches recorded for this date.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

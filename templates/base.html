@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RFID Meal System - Younic Home{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --sidebar-width: 260px;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --topbar-height: 60px;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; margin: 0; }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed; top: 0; left: 0; width: var(--sidebar-width);
+            height: 100vh; background: var(--sidebar-bg); z-index: 1000;
+            display: flex; flex-direction: column; transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        .sidebar-brand {
+            padding: 20px 20px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-brand .brand-logo {
+            width: 40px; height: 40px; background: var(--primary);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; font-size: 1.2rem; color: white;
+            font-weight: 700; float: left; margin-right: 10px;
+        }
+        .sidebar-brand .brand-text { color: white; font-weight: 700; font-size: 0.95rem; line-height: 1.2; }
+        .sidebar-brand .brand-sub { color: rgba(255,255,255,0.4); font-size: 0.7rem; }
+        .sidebar-nav { padding: 15px 0; flex: 1; }
+        .nav-section-title {
+            padding: 10px 20px 5px;
+            font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.3); font-weight: 600;
+        }
+        .sidebar-nav a {
+            display: flex; align-items: center; padding: 10px 20px;
+            color: rgba(255,255,255,0.65); text-decoration: none;
+            font-size: 0.875rem; font-weight: 500; transition: all 0.2s;
+            border-left: 3px solid transparent; margin: 1px 0;
+        }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            color: white; background: var(--sidebar-hover);
+            border-left-color: var(--primary);
+        }
+        .sidebar-nav a i { width: 22px; margin-right: 10px; font-size: 1rem; }
+        .sidebar-footer {
+            padding: 15px 20px; border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-footer .user-info { display: flex; align-items: center; }
+        .sidebar-footer .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--primary); display: flex; align-items: center;
+            justify-content: center; color: white; font-weight: 700;
+            font-size: 0.875rem; margin-right: 10px; flex-shrink: 0;
+        }
+        .sidebar-footer .user-name { color: white; font-size: 0.8rem; font-weight: 600; }
+        .sidebar-footer .user-role { color: rgba(255,255,255,0.4); font-size: 0.7rem; }
+
+        /* MAIN CONTENT */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        .topbar {
+            height: var(--topbar-height); background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 25px; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .topbar .page-title { font-size: 1rem; font-weight: 600; color: #0f172a; }
+        .topbar .topbar-actions { display: flex; align-items: center; gap: 15px; }
+        .notif-badge {
+            position: relative; cursor: pointer;
+        }
+        .notif-badge .badge-dot {
+            position: absolute; top: -2px; right: -2px;
+            width: 8px; height: 8px; background: var(--danger);
+            border-radius: 50%; border: 2px solid white;
+        }
+        .main-content { padding: 25px; flex: 1; }
+
+        /* CARDS */
+        .stat-card {
+            background: white; border-radius: 12px;
+            padding: 20px; border: 1px solid #e2e8f0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .stat-card .stat-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; margin-bottom: 12px;
+        }
+        .stat-card .stat-value { font-size: 1.8rem; font-weight: 700; color: #0f172a; line-height: 1; }
+        .stat-card .stat-label { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+
+        /* TABLE */
+        .data-table { background: white; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
+        .data-table .table-header {
+            padding: 16px 20px; border-bottom: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .data-table .table-header h6 { margin: 0; font-weight: 600; color: #0f172a; }
+        .data-table table { margin: 0; }
+        .data-table table th { background: #f8fafc; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; padding: 12px 16px; border: none; }
+        .data-table table td { padding: 12px 16px; border-color: #f1f5f9; vertical-align: middle; font-size: 0.875rem; }
+
+        /* BADGES */
+        .badge-success { background: #dcfce7; color: #16a34a; }
+        .badge-warning { background: #fef3c7; color: #d97706; }
+        .badge-danger { background: #fee2e2; color: #dc2626; }
+        .badge-info { background: #dbeafe; color: #2563eb; }
+        .badge-secondary { background: #f1f5f9; color: #64748b; }
+
+        /* ALERTS */
+        .messages-container { position: fixed; top: 70px; right: 20px; z-index: 9999; min-width: 300px; }
+
+        /* MEAL TIMING CARD */
+        .meal-time-card { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 16px; }
+        .meal-time-card.active { border-color: var(--primary); background: #eff6ff; }
+        .meal-time-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">R</div>
+        <div style="overflow:hidden">
+            <div class="brand-text">Younic Home Ltd</div>
+            <div class="brand-sub">RFID Meal System</div>
+        </div>
+        <div style="clear:both"></div>
+    </div>
+    <div class="sidebar-nav">
+        <div class="nav-section-title">Main</div>
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="{% url 'rfid_terminal' %}" class="{% if request.resolver_match.url_name == 'rfid_terminal' %}active{% endif %}">
+            <i class="bi bi-wifi"></i> RFID Terminal
+        </a>
+        <a href="{% url 'food_token' %}" class="{% if request.resolver_match.url_name == 'food_token' %}active{% endif %}">
+            <i class="bi bi-ticket-perforated"></i> Food Token
+        </a>
+        <a href="{% url 'meal_history' %}" class="{% if request.resolver_match.url_name == 'meal_history' %}active{% endif %}">
+            <i class="bi bi-clock-history"></i> Meal History
+        </a>
+        <a href="{% url 'notification_list' %}">
+            <i class="bi bi-bell"></i> Notifications
+            {% with count=request.user.notifications.filter %}
+            {% endwith %}
+        </a>
+
+        {% if user.is_staff %}
+        <div class="nav-section-title">Admin</div>
+        <a href="{% url 'user_list' %}" class="{% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-people"></i> Users
+        </a>
+        <a href="{% url 'rfid_card_list' %}" class="{% if 'rfid_card' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-credit-card-2-front"></i> RFID Cards
+        </a>
+        <a href="{% url 'attendance_overview' %}" class="{% if request.resolver_match.url_name == 'attendance_overview' %}active{% endif %}">
+            <i class="bi bi-calendar-check"></i> Attendance
+        </a>
+        <a href="{% url 'scan_logs' %}" class="{% if request.resolver_match.url_name == 'scan_logs' %}active{% endif %}">
+            <i class="bi bi-list-ul"></i> Scan Logs
+        </a>
+        <a href="{% url 'meal_schedule_list' %}" class="{% if 'schedule' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-clock"></i> Schedules
+        </a>
+        <a href="{% url 'meal_category_list' %}" class="{% if 'category' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-grid"></i> Categories
+        </a>
+        <a href="{% url 'send_notification' %}" class="{% if 'send_notification' == request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-send"></i> Send Notification
+        </a>
+        {% endif %}
+
+        <div class="nav-section-title">Account</div>
+        <a href="{% url 'profile' %}">
+            <i class="bi bi-person-circle"></i> My Profile
+        </a>
+        {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}">
+            <i class="bi bi-gear"></i> Django Admin
+        </a>
+        {% endif %}
+        <a href="{% url 'logout' %}">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-avatar">{{ user.first_name|first|upper|default:user.username|first|upper }}</div>
+            <div>
+                <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="user-role">{% if user.is_staff %}Administrator{% else %}User{% endif %}</div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+            <button class="btn btn-sm d-md-none" onclick="toggleSidebar()">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <span class="page-title">{% block page_title %}Dashboard{% endblock %}</span>
+        </div>
+        <div class="topbar-actions">
+            <span class="text-muted small d-none d-md-block" id="current-time"></span>
+            <a href="{% url 'notification_list' %}" class="notif-badge text-decoration-none">
+                <i class="bi bi-bell fs-5 text-secondary"></i>
+                {% with unread_count=request.user.notifications.count %}
+                {% endwith %}
+            </a>
+            <a href="{% url 'profile' %}" class="text-decoration-none">
+                <div class="user-avatar" style="width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.8rem;">
+                    {{ user.first_name|first|upper|default:user.username|first|upper }}
+                </div>
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show shadow" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer style="text-align:center;padding:15px;color:#94a3b8;font-size:0.78rem;border-top:1px solid #e2e8f0;background:white;">
+        &copy; 2024 Younic Home Limited — RFID Meal Management System
+    </footer>
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+function updateTime() {
+    const el = document.getElementById('current-time');
+    if (el) {
+        const now = new Date();
+        el.textContent = now.toLocaleTimeString('en-BD', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    }
+}
+setInterval(updateTime, 1000);
+updateTime();
+setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(a => {
+        const bsAlert = new bootstrap.Alert(a);
+        bsAlert.close();
+    });
+}, 5000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

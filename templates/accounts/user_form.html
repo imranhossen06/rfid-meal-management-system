@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} - RFID Meal System{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="mb-0 fw-600">{{ title }}</h5>
+        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="data-table mb-4">
+            <div class="table-header"><h6><i class="bi bi-person me-2"></i>Account Information</h6></div>
+            <div class="p-4">
+                <div class="row g-3">
+                    {% if not target_user %}
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Username *</label>
+                        {{ user_form.username }}
+                        {% if user_form.username.errors %}<div class="text-danger small">{{ user_form.username.errors }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">First Name</label>
+                        {{ user_form.first_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Last Name</label>
+                        {{ user_form.last_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Email</label>
+                        {{ user_form.email }}
+                    </div>
+                    {% if not target_user %}
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Password *</label>
+                        {{ user_form.password1 }}
+                        {% if user_form.password1.errors %}<div class="text-danger small">{{ user_form.password1.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Confirm Password *</label>
+                        {{ user_form.password2 }}
+                        {% if user_form.password2.errors %}<div class="text-danger small">{{ user_form.password2.errors }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="data-table mb-4">
+            <div class="table-header"><h6><i class="bi bi-card-list me-2"></i>Profile Details</h6></div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">User Type</label>
+                        {{ profile_form.user_type }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Meal Category</label>
+                        {{ profile_form.meal_category }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Employee ID</label>
+                        {{ profile_form.employee_id }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Phone</label>
+                        {{ profile_form.phone }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Department</label>
+                        {{ profile_form.department }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600 small">Profile Picture</label>
+                        {{ profile_form.profile_picture }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-600 small">Notes</label>
+                        {{ profile_form.notes }}
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-check">
+                            {{ profile_form.is_active_meal }}
+                            <label class="form-check-label fw-600 small">Active Meal Access</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check2 me-1"></i>Save User
+            </button>
+            <a href="{% url 'user_list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+    </form>
+</div>
+</div>
+{% endblock %}

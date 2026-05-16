@@ -1,0 +1,110 @@
+{% extends 'meals/dashboard.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-body text-center p-5">
+                    <h3 class="card-title mb-4">RFID Meal Scan Terminal</h3>
+                    
+                    <div id="statusAlert" class="alert d-none" role="alert">
+                        <h4 class="alert-heading" id="alertTitle"></h4>
+                        <p id="alertMessage" class="mb-0"></p>
+                    </div>
+
+                    <form id="rfidForm" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label id="inputLabel" for="cardUidInput" class="form-label text-muted">Waiting for card swipe...</label>
+                            <input type="text" class="form-control form-control-lg text-center fw-bold" 
+                                   id="cardUidInput" name="card_uid" placeholder="PUNCH CARD HERE" autocomplete="off" autofocus>
+                        </div>
+                        <button type="submit" class="btn btn-primary d-none">Submit</button>
+                    </form>
+                    
+                    <div id="userInfo" class="mt-4 text-start d-none border-top pt-3">
+                        <p class="mb-1"><strong>Name:</strong> <span id="uName" class="text-primary"></span></p>
+                        <p class="mb-1"><strong>Meal Type:</strong> <span id="mType" class="badge bg-info text-dark"></span></p>
+                        <p class="mb-1"><strong>Category:</strong> <span id="mCat" class="badge bg-secondary"></span></p>
+                        <p class="mb-0"><strong>Time:</strong> <span id="sTime"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('rfidForm');
+    const input = document.getElementById('cardUidInput');
+    const alertBox = document.getElementById('statusAlert');
+    const userInfo = document.getElementById('userInfo');
+    const label = document.getElementById('inputLabel');
+
+    // স্ক্রিনের যেকোনো জায়গায় ক্লিক করলে ইনপুট ফিল্ড অটো-ফোকাস হবে
+    document.addEventListener('click', () => input.focus());
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const cardUid = input.value.trim();
+        if (!cardUid) return;
+
+        label.innerText = "Processing scan... Please wait.";
+        
+        const formData = new FormData(form);
+        
+        // Django-র URL template tag ব্যবহার করে সঠিক পাথে রিকোয়েস্ট পাঠানো হচ্ছে
+        fetch("{% url 'process_scan' %}", {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": formData.get('csrfmiddlewaretoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            alertBox.className = "alert"; // পূর্বের ক্লাস রিসেট করা
+            alertBox.classList.remove('d-none');
+            
+            if (data.status === 'success') {
+                alertBox.classList.add('alert-success');
+                document.getElementById('alertTitle').innerText = "Access Granted! ✅";
+                document.getElementById('alertMessage').innerText = data.message;
+                
+                // রিয়েল-টাইম ইউজার ডাটা শো করা
+                userInfo.classList.remove('d-none');
+                document.getElementById('uName').innerText = data.user_name;
+                document.getElementById('mType').innerText = data.meal_type;
+                document.getElementById('mCat').innerText = data.meal_category;
+                document.getElementById('sTime').innerText = data.time;
+            } else {
+                // ডুপ্লিকেট বা ওয়ার্নিং মেসেজ হ্যান্ডেল করা
+                if(data.status === 'duplicate' || data.status === 'warning') {
+                    alertBox.classList.add('alert-warning');
+                    document.getElementById('alertTitle').innerText = "Attention! ⚠️";
+                } else {
+                    alertBox.classList.add('alert-danger');
+                    document.getElementById('alertTitle').innerText = "Access Denied! ❌";
+                }
+                document.getElementById('alertMessage').innerText = data.message;
+                userInfo.classList.add('d-none');
+            }
+            
+            // ইনপুট ফিল্ড ক্লিয়ার করে পরবর্তী স্ক্যানের জন্য রেডি করা
+            input.value = "";
+            label.innerText = "Waiting for card swipe...";
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alertBox.className = "alert alert-danger";
+            alertBox.classList.remove('d-none');
+            document.getElementById('alertTitle').innerText = "Server Error!";
+            document.getElementById('alertMessage').innerText = "Something went wrong on the server.";
+            input.value = "";
+            label.innerText = "Waiting for card swipe...";
+        });
+    });
+</script>
+{% endblock %}

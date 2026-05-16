@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}RFID Cards{% endblock %}
+{% block page_title %}RFID Card Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+    <h5 class="mb-0 fw-600">RFID Cards</h5>
+    <a href="{% url 'rfid_card_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Assign Card</a>
+</div>
+<div class="data-table">
+    <div class="table-header">
+        <h6><i class="bi bi-credit-card-2-front me-2"></i>{{ cards.count }} Cards</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>#</th><th>Card UID</th><th>User</th><th>User Type</th><th>Status</th><th>Issued</th><th>Expiry</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for card in cards %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><code>{{ card.card_uid }}</code></td>
+                <td>
+                    <a href="{% url 'user_detail' card.user.pk %}" class="text-decoration-none">
+                        {{ card.user.get_full_name|default:card.user.username }}
+                    </a>
+                </td>
+                <td>
+                    {% if card.user.profile %}
+                    <span class="badge badge-info rounded-pill">{{ card.user.profile.get_user_type_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="badge {% if card.is_active %}badge-success{% else %}badge-danger{% endif %} rounded-pill">
+                        {% if card.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </td>
+                <td class="text-muted small">{{ card.issued_date }}</td>
+                <td class="text-muted small">{{ card.expiry_date|default:"-" }}</td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'rfid_card_edit' card.pk %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'rfid_card_delete' card.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No RFID cards found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
